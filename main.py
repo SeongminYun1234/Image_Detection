@@ -1,7 +1,7 @@
 import sys
 import os
 
-# 현재 폴더 경로 설정
+# 현재 폴더 경로 설
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from modules import config
