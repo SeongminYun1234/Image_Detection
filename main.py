@@ -1,40 +1,47 @@
 import sys
 import os
 
-# 현재 폴더 경로 설
+# 현재 파일 기준으로 모듈 경로 추가
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from modules import config
 from modules import load_and_preprocess, generate_files_canny
+from photo_booth.capture_ui import run_photo_booth
+
 
 def main():
-    print("🚀 심플 G-코드 변환기 (Canny Only) 시작")
-    
-    # 1. 경로 확인
-    if not os.path.exists(config.INPUT_DIR):
-        os.makedirs(config.INPUT_DIR, exist_ok=True)
-        print(f"❌ 입력 폴더를 생성했습니다: {config.INPUT_DIR}")
-        print("   -> 여기에 'input.png' 파일을 넣어주세요.")
+    print("심플 G-코드 변환기 (Canny Only) 시작")
+
+    # 0️ 사진 촬영
+    print("사진 촬영 단계 시작")
+    captured_image_path = run_photo_booth()
+
+    if captured_image_path is None:
+        print("촬영이 취소되었거나 실패했습니다.")
         return
 
+    print(f"촬영 완료: {captured_image_path}")
+
+    # 1️ 출력 폴더 준비
     os.makedirs(config.OUTPUT_DIR, exist_ok=True)
-    input_path = os.path.join(config.INPUT_DIR, config.INPUT_FILENAME)
 
-    if not os.path.exists(input_path):
-        print(f"❌ 오류: 입력 파일이 없습니다: {input_path}")
+    # 2️ 이미지 전처리 (배경 제거 + 블러)
+    img_blur = load_and_preprocess(captured_image_path)
+    if img_blur is None:
+        print("이미지 전처리 실패")
         return
 
-    # 2. 이미지 전처리 (배경 제거 + 블러)
-    img_blur = load_and_preprocess(input_path)
-    if img_blur is None: return
-    
-    # 3. 변환 및 저장 (Canny 방식)
+    # 3️ Canny 기반 변환 및 저장
     nc_path = os.path.join(config.OUTPUT_DIR, config.OUTPUT_NC_FILENAME)
     svg_path = os.path.join(config.OUTPUT_DIR, config.OUTPUT_SVG_FILENAME)
-    
+
     generate_files_canny(img_blur, nc_path, svg_path)
-    
-    print("\n🎉 모든 작업 완료!")
+
+    print("\n 모든 작업 완료!")
+    print(f"생성된 파일:")
+    print(f"   - G-code: {nc_path}")
+    print(f"   - SVG   : {svg_path}")
+
 
 if __name__ == "__main__":
     main()

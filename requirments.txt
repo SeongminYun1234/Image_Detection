@@ -1,0 +1,7 @@
+opencv-python
+numpy
+rembg
+Pillow
+svgwrite
+scikit-image
+scipy
